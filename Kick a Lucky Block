@@ -1,0 +1,127 @@
+--// KICK A LUCKY BLOCK SIMPLE UI
+
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+
+-- ========================
+-- TELEPORT
+-- ========================
+local function teleport(pos)
+    local hrp = char:WaitForChild("HumanoidRootPart")
+
+    hrp.CFrame = hrp.CFrame + Vector3.new(0, 100, 0)
+    task.wait(0.3)
+
+    hrp.CFrame = CFrame.new(pos + Vector3.new(0, 5, 0))
+end
+
+-- ========================
+-- DRAG FUNCTION
+-- ========================
+local function makeDraggable(frame)
+    local dragging, dragInput, mousePos, framePos
+
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            mousePos = input.Position
+            framePos = frame.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    frame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement then
+            dragInput = input
+        end
+    end)
+
+    game:GetService("RunService").RenderStepped:Connect(function()
+        if dragging and dragInput then
+            local delta = dragInput.Position - mousePos
+            frame.Position = UDim2.new(
+                framePos.X.Scale,
+                framePos.X.Offset + delta.X,
+                framePos.Y.Scale,
+                framePos.Y.Offset + delta.Y
+            )
+        end
+    end)
+end
+
+-- ========================
+-- CLEAN OLD UI
+-- ========================
+if game.CoreGui:FindFirstChild("LuckyBlockUI") then
+    game.CoreGui:FindFirstChild("LuckyBlockUI"):Destroy()
+end
+
+-- ========================
+-- GUI
+-- ========================
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "LuckyBlockUI"
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 230, 0, 120)
+Frame.Position = UDim2.new(0.1, 0, 0.2, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+makeDraggable(Frame)
+
+-- TITLE
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1, 0, 0, 25)
+Title.Text = "Kick A Lucky Block"
+Title.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Title.TextColor3 = Color3.new(1,1,1)
+
+-- DROPDOWN BUTTON
+local DropBtn = Instance.new("TextButton", Frame)
+DropBtn.Size = UDim2.new(0, 30, 0, 25)
+DropBtn.Position = UDim2.new(1, -30, 0, 0)
+DropBtn.Text = "▼"
+DropBtn.BackgroundColor3 = Color3.fromRGB(60,60,60)
+DropBtn.TextColor3 = Color3.new(1,1,1)
+
+-- CONTENT
+local Content = Instance.new("Frame", Frame)
+Content.Size = UDim2.new(1, 0, 1, -25)
+Content.Position = UDim2.new(0, 0, 0, 25)
+Content.BackgroundTransparency = 1
+
+-- TELEPORT BUTTON
+local TpBtn = Instance.new("TextButton", Content)
+TpBtn.Size = UDim2.new(1, -10, 0, 40)
+TpBtn.Position = UDim2.new(0, 5, 0, 10)
+TpBtn.Text = "Teleport to Safezone"
+TpBtn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+TpBtn.TextColor3 = Color3.new(1,1,1)
+
+TpBtn.MouseButton1Click:Connect(function()
+    teleport(Vector3.new(699.4320678710938, 3.000006914138794, 232.08026123046875))
+end)
+
+-- ========================
+-- DROPDOWN SYSTEM
+-- ========================
+local open = true
+
+DropBtn.MouseButton1Click:Connect(function()
+    open = not open
+
+    if open then
+        Content.Visible = true
+        Frame.Size = UDim2.new(0, 230, 0, 120)
+        DropBtn.Text = "▼"
+    else
+        Content.Visible = false
+        Frame.Size = UDim2.new(0, 230, 0, 25)
+        DropBtn.Text = "▲"
+    end
+end)
